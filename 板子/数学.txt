@@ -1,0 +1,798 @@
+----------------三分求单峰函数最值--------------------------------------
+double findmin(int a,int b,int c,double l,double r){
+
+	while(r-l>esp){
+		double dx=(r-l)/3;
+		double l1=l+dx;
+		double l2=l+2*dx;
+
+		if(f(a,b,c,l1)>f(a,b,c,l2)){
+			l=l1;
+		}else{
+			r=l2;
+		}
+
+	}
+
+	return f(a,b,c,l);
+
+}
+
+
+--------------------组合数学------------------------------------------------------------------
+--------------------组合数学------------------------------------------------------------------
+--------------------组合数学------------------------------------------------------------------
+
+组合数C:   
+1.杨辉三角求解
+    杨辉三角从0层开始
+    Cmn对应杨辉三角第n层m列
+    for(int i=0;i<=n;i++){
+        c[i][0]=1;
+        c[i][i]=1;
+        for(int j=1;j<i;j++){
+            c[i][j]=c[i-1][j-1]+c[i-1][j];
+        }
+    }
+    
+2.阶乘逆阶乘求解
+    cnm(n,m)=j[n]*inj[m]*inj[n-m]%mod
+    阶乘求解:略
+    逆阶乘求解
+    inj[N]=qp(j[N],mod-2)
+    for(int i=N;i>=1;i--){
+        inj[i-1]=i*inj[i];
+    }
+
+    j[n]=n*j[n-1]  *同时inj[n]
+
+    1=n*inj[n]  *j[n-1]
+
+    所以inj[n-1]=n*inj[n]
+
+const int N= 1e6+9;
+
+const int mod=998244353;
+
+int j[N],inj[N];
+
+int qp(int a,int b){
+
+    int ans=1;
+
+    a=a%mod;
+
+    while(b>0){
+
+        if(b&1)ans=a*ans%mod;
+
+        a=a*a%mod;
+
+        b>>=1;
+
+    }
+
+    return ans;
+
+}
+
+  
+
+void pre(){
+
+    j[0]=1;
+
+    for(int i=1;i<N;i++){
+
+        j[i]=j[i-1]*i%mod;
+
+    }
+
+  
+
+    inj[N-1]=qp(j[N-1],mod-2,mod);
+
+    //费马小定理求尾项阶乘
+
+  
+
+    //j[k]*inj[k]=1
+
+    //j[k-1]*k*inj[k]=1
+
+    //inj[k-1]=k*inj[k]%mod
+
+  
+
+    for(int i=N-2;i>=0;i--){
+
+        inj[i]=(i+1)*inj[i+1]%mod;
+
+    }
+
+}
+
+  
+
+int cnm(int n,int m){
+    if(n<0||m<0||m>n)return 0;
+
+    return j[n]*inj[m]%mod*inj[n-m]%mod;
+
+}
+
+
+
+
+3.n和m很大的情况下  
+O(m)求cnm
+cnm(n,m)=  π[1,m]{ (n-m+i)*inv(i) }
+
+int cnm(int n, int m) {
+    if (m > n) return 0;
+    if (m == 0 || m == n) return 1;
+    int ans = 1;
+    for (int i = 1; i <= m; i++) {
+        ans = (ans * ((n - m + i) % mod)) % mod;
+        ans = (ans * qp(i, mod - 2)) % mod;
+    }
+    return ans;
+}
+
+
+----------卢卡斯定理-----------------------------------------------
+
+普通版本 只能mod为质数
+n= n0 + n1*mod + n2*mod^2 ... + nk*mod^k
+m=.....                       + mk*mod^k
+
+
+那么cnm(n,m)%mod=
+    c(nk,mk)*c(nk-1,mk-1)*...*c(n0,m0)
+
+时间复杂度  p+log(n)
+
+int pow(int a,int b,int p){  //快速幂
+	a%=p;
+	int res=1;
+	while(b>0){
+		if(b&1ll) res=(res*a)%p;
+		a=(a*a)%p;
+		b>>=1ll;
+	}
+	return res;
+}
+int C(int m,int n,int p){
+	if(m>n) return 0;
+	return (f[n]*pow(f[m],p-2,p)%p *pow(f[n-m],p-2,p))%p; //利用费马小定理求C
+}
+int Lucas(int m,int n,int p){
+	if(!m) return 1;
+	return C(m%p,n%p,p)*Lucas(m/p,n/p,p)%p;
+  //m%p、n%p时可以直接求，m/p、n/p时可能不满足费马小定理则继续递归拆解
+}
+
+
+拓展版本
+求任意cnm%mod
+时间复杂度 sqrt(mod)*log(mod)
+
+int qp(int a,int b,int mod){
+    int ans=1;
+    while(b>0){
+        if(b&1)ans=ans*a%mod;
+        a=a*a%mod;
+        b>>=1;
+    }
+    return ans;
+}
+
+int exgcd(int a,int b,int&x,int&y){
+    if(a%b==0){
+        x=0,y=1;
+        return b;
+    }
+    int v,tx,ty;
+    v=exgcd(b,a%b,tx,ty);
+    x=ty;
+    y=tx-a/b*ty;
+    return v;
+}
+
+int inv(int a,int mod){
+    if(!a)return 0;
+    int x,y;
+    exgcd(a,mod,x,y);
+    return (x%mod+mod)%mod;
+}
+
+int mul(int n,int pi,int pk){
+    if(!n)return 1;
+    int ans=1;
+    for(int i=2;i<=pk;i++){
+        if(i%pi)ans=ans*i%pk;
+    }
+    ans=qp(ans,n/pk,pk);
+    for(int i=2;i<=n%pk;i++){
+        if(i%pi)ans=ans*i%pk;
+    }
+    return ans*mul(n/pi,pi,pk)%pk;
+}
+
+int lucas(int n,int m,int p,int pi,int pk){
+    if(m>n)return 0;
+    int a=mul(n,pi,pk);
+    int b=mul(m,pi,pk);
+    int c=mul(n-m,pi,pk);
+
+    int k=0,ans=0;
+    for(int i=n;i;i/=pi)k+=i/pi;
+    for(int i=m;i;i/=pi)k-=i/pi;
+    for(int i=n-m;i;i/=pi)k-=i/pi;
+
+    ans=a*inv(b,pk)%pk*inv(c,pk)%pk*qp(pi,k,pk)%pk;
+    return ans*(p/pk)%p*inv(p/pk,pk)%p;
+}
+
+int cnmmod(int n,int m,int mod){
+    int ans=0;
+    for(int x=mod,i=2;i<=mod;i++){
+        if(x%i==0){
+            int pk=1;
+            while(x%i==0){
+                pk*=i;
+                x/=i;
+            }
+            ans=(ans+lucas(n,m,mod,i,pk))%mod;
+        }
+    }
+    return ans;
+}
+
+
+
+
+
+----------------容斥定理--------------------------------------------------------------
+
+容斥定理:
+总数=性质1+性质2-性质1&2...
+
+放置棋子,有障碍
+固定选i个棋子,其余错位排列 cnk*(n-k)!
+这种至少i包含重复 cnk选中i,产生i和j与选中j,产生i和j重复
+
+产生的1包含1倍的1,2倍的2,3倍的3,4倍的4  系数(cn1)
+产生的2包含       1倍的2,3倍的3,6倍的4  系数(cn2)
+产生的3包含              1倍的3,4倍的4  系数(cn3)
+产生的4包含                     1倍的4
+
+
+
+
+---------------卡特兰数--------------------------------------------------------------
+
+//卡特兰数:
+//m个a,n个b  任意位置之前 m的数量<=n的数量情况
+
+//单个   cnm,逆元都可以预处理化为O(1)
+// (n+1-m)/(n+1) *cnm(n+m,m)
+
+//k[0][0]=1;
+//k[n][m]=k[n-1][m]+k[n][m-1]
+
+//当m=n时: k[n]=(4n-2)/(n+1)k[n-1]
+
+应用:
+    括号匹配,m个]n个[的合法解
+    找零
+
+----------------特殊组合数-------------------------------------------------------------
+a种数构成长度为x的单调不增子序列情况
+Cnm(a+x-1,a-1)
+
+
+----------------斯特林数------------------------------------------------------------
+
+斯特林数: 园是n-1,集合是k
+第一类是n个元素构成k个圆排列方案
+int s1(int n,int k){
+    if(n==0&&k==0)return 1;
+    if(n==0||k==0)return 0;
+    return (n-1)*s(n-1,k)+s(n-1,k-1);
+}
+第二类是n个元素构成k个非空集合
+int s2(int n,int k){
+    if(n==0&&k==0)return 1;
+    if(n==0||k==0)return 0;
+    return k*s(n-1,k)+s(n-1,k-1);
+}
+
+
+
+
+
+
+
+----------------位运算--------------------------------------------------------------------------
+----------------位运算--------------------------------------------------------------------------
+----------------位运算--------------------------------------------------------------------------
+
+都满足  a x b = b x a
+        a x (b x c) = (a x b)x c
+
+
+xor 对于每一位去考虑这一位的贡献
+如果是[1,n][i+1,n]
+    贡献前提比如a满足条件1,b满足条件2
+    那么所有的就是 cana*canb*(贡献)
+
+自身xor为0
+
+判断第i位和之前有奇数个1还是偶数个1
+    t=0
+    for(int i=0;i<32;i++){
+        isj[i]=b[i]^t;
+        t=isj[i];
+    }
+
+b   1 1 0 1 0 1
+isj 1 0 0 1 1 0
+
+a   0 1 1 1 0 1
+isj 0 1 0 1 1 0
+
+a^b 1 0 1 0 0 0
+isj 1 1 0 0 0 0
+恰好是isja^isjb
+
+数学推导:
+对应当前位置i
+a有a个1,b有b个1
+那么,如果没有重合 a+b个1
+    如果有k个重合 a+b-2k个1
+所以,由a+b就可以知道异或后i前有几个1
+
+
+例如 求[1,n][i+1,n]的异或和
+
+产生贡献条件 在该位分别为1 0
+
+for(int k=0;k<=31;k++){
+    int num0=0,num1=0;
+    for(int i=1;i<=n;i++){
+        if(a[i]&(1<<k))num1++;
+        else num0++;
+    }
+    ans=ans+num0*num1*(1<<k);
+}
+
+
+
+----------------线性基-----------------------------------------------
+struct Basis {
+	const int L = 60;
+    long long a[63]{};
+    bool zero = false;
+	int num=0;
+
+    Basis() {}
+
+    void insert(long long x) {
+        for (int i = L; i >= 0; i--) {
+            if (!(x >> i & 1)) continue;
+            if (a[i]) x ^= a[i];
+            else {
+                // 完全消元，保证是严格 RREF
+                for (int j = 0; j < i; j++)
+                    if (x >> j & 1)
+                        x ^= a[j];
+                for (int j = i + 1; j <= L; j++)
+                    if (a[j] >> i & 1)
+                        a[j] ^= x;
+                a[i] = x;
+				num++;
+                return;
+            }
+        }
+        zero = true; 
+    }
+
+    // 判断 x 是否可由基底表示
+    bool find(long long x) {
+        for (int i = L; i >= 0; i--) {
+            if (x >> i & 1) {
+                if (!a[i]) return false;
+                x ^= a[i];
+            }
+        }
+        return true;
+    }
+
+    // 最大异或值
+    long long queryMax(long long x = 0) {
+        long long res = x;
+        for (int i = L; i >= 0; i--)
+            if ((res ^ a[i]) > res)
+                res ^= a[i];
+        return res;
+    }
+
+    // 最小非零值（基底中最低的那个）
+    long long queryMin() {
+        if (zero) return 0;
+        for (int i = 0; i <= L; i++)
+            if (a[i]) return a[i];
+        return 0;
+    }
+
+    // 第 k 小（包含 0）
+    long long kth(long long k) {
+        k -= zero;
+
+        vector<long long> v;
+        for (int i = 0; i <= L; i++)
+            if (a[i])
+                v.push_back(a[i]);  // 低位到高位顺序
+
+        int m = v.size();
+        if (k >= (1LL << m)) return -1;
+
+        long long res = 0;
+        for (int i = 0; i < m; i++)
+            if (k >> i & 1)
+                res ^= v[i];
+        return res;
+    }
+
+	long long kth_max(long long k){
+		return kth((1ll<<num)-1+zero-k+1);
+	}
+
+}xxj;
+
+
+
+
+
+
+---------------距离详解------------------------------------------------------------
+
+欧式距离: sqrt(a**2+b**2)
+曼哈顿距离:  |x1-x2|+|y1-y2|
+切比雪夫距离: max(|x1-x2|,|y1-y2|)
+
+
+曼哈顿距离和切比雪夫距离可以相互转化:
+    将点(x,y)变成(x+y,x-y)后
+    原来的曼哈顿距离是新坐标切比雪夫距离
+
+    将点(x,y)变成((x+y),(x-y))
+    原来的切比雪夫距离是新的的曼哈顿距离的 { 两倍 }
+
+求切比雪夫距离:
+    将点换成(x+y,x-y)  原切=(新曼)/2;
+
+    求切比雪夫之和最小值
+    转化,枚举每个
+
+    for(int i=1;i<=n;i++){
+    //(i-1)*val-sum[i-1]+ sum[n]-sum[i]-(n-i)*val
+        int lvu=lower_bound(u+1,u+1+n,a[i].u)-u;
+        int lvv=lower_bound(v+1,v+1+n,a[i].v)-v;
+
+        lvu--;
+        lvv--;
+
+        int tu=(lvu)*a[i].u-sumu[lvu]+sumu[n]-sumu[lvu]-(n-lvu)*a[i].u;
+        int tv=(lvv)*a[i].v-sumv[lvv]+sumv[n]-sumv[lvv]-(n-lvv)*a[i].v;
+
+        ans=min(ans,tu+tv);
+
+    }
+
+
+求曼哈顿距离最大值:
+    转换后  找umax,umin  vmax,vmin  O(N)解决
+
+
+理论推导:
+曼哈顿距离 |x1-x2|+|y1-y2|
+max(x1-x2+y1-y2,x2-x1+y1-y2,x1-x2+y2-y1,x2-x1+y2-y1)
+也就是 max{ |(x1+y1)-(x2+y2)| , |(x1-y1)+(x2-y2)| }
+两点(x,y)之间的曼哈顿距离 
+是(x+y , x-y)的切比雪夫距离
+
+两点(x,y)的切比雪夫距离
+是( (x+y)/2, (x-y)/2 )的曼哈顿距离
+
+
+
+
+----------------循环图下位置移动---------------------------------------------------
+
+//一维矩阵到二维矩阵拓展
+
+    till(tot){
+        //从1开始用
+        //i/col是放满的行
+            // 如果放满 i%col==0  i/col,col
+            // 没放满 i/col+1,i%col
+        //mp[i%col? i/col+1:i/col][i%col ? i%col:col]=a[i];
+        if(i%col==0){
+            mp[i/col][col]=a[i];
+        }else{
+            mp[i/col+1][i%col]=a[i];
+        }
+    }till(row){
+        tjll(col){
+            cout<<mp[i][j]<<" ";
+        }cout<<endl;
+    }
+
+方法二
+    till(row){
+        tjll(col){
+            mp[i][j]=a[i*j];
+            cout<<mp[i][j]<<" ";
+        }cout<<endl;
+    }
+
+
+
+循环图上的移动问题:
+    
+//将x,y  左右移动ds位
+
+    int x,y,ds;
+    cin>>x>>y>>ds;
+
+    //左移 x, y-(ds%col)>0 ? y-(ds%col) : y+col-(ds%col)
+    //右移 x, y+(ds%col)<=col ? y+(ds%col) : (y+(ds%col))%col
+    
+    //上移 x-(ds%row)>0 ? x-(ds%row) : row+x-(ds%row)
+    //下移 x+(ds%row)<=row ? x+(ds%row) : (x+(ds%row))%row
+
+    cout<<mp[x][y]<<endl;
+
+    cout<<"l "<<mp[x][y-(ds%col)>0 ? y-(ds%col) : y+col-(ds%col)]<<endl;
+    cout<<"r "<<mp[x][y+(ds%col)<=col ? y+(ds%col) : (y+(ds%col))%col]<<endl;
+    cout<<endl;
+    cout<<"up "<<mp[x-(ds%row)>0 ? x-(ds%row) : row+x-(ds%row)][y]<<endl;
+    cout<<"down "<<mp[x+(ds%row)<=row ? x+(ds%row) : (x+(ds%row))%row][y]<<endl;
+
+
+
+
+-----------------n^2复杂度求[l,r]的中位数--------------------------------------------------------------|
+int a[N];
+int pos[N];//排名为i的在a的pos[i]位置
+int ran[N];//a[i]的排名是ran[i]
+int l[N],r[N];//a[i]左右对应的pos
+int lr[N][N];//区间[i,j]中位数是lr[i][j]
+bool cmp(int i,int j){
+    return a[i]<a[j];
+}
+
+void dfs(int s,int e,bool p,int mid){
+    //   起点   终点  奇偶数  中位数排名指针
+    
+    //右边界移动
+    if(s<=e){
+        int t=ran[e];
+        //当前右边界排名
+        if(p){
+            if(t<=mid)mid=r[mid];
+            //当前右边界排名在中位数左
+            //删除右边界,左侧数减少,指针右移
+        }else {
+            if(t>=mid)mid=l[mid];
+            //当前右边界中位数右侧
+            //删除右边界右侧少左移
+        }
+        int rt=r[l[t]];
+        int lt=l[r[t]];
+        r[l[t]]=r[t];
+        l[r[t]]=l[t];
+        lr[s][e-1]=a[pos[mid]];
+        dfs(s,e-1,p^1,mid);
+        r[l[t]]=rt;
+        l[r[t]]=lt;
+    }
+}
+
+void build(){
+    int n;
+    cin>>n;
+    for(int i=1;i<=n;i++){
+        cin>>a[i];
+        pos[i]=i;
+        l[i]=i-1;
+        r[i]=i+1;
+    }
+    sort(pos+1,pos+1+n,cmp);
+    //排名为i的在a的pos[i]位置
+    for(int i=1;i<=n;i++){
+        ran[pos[i]]=i;
+        //ran是a[i]的排名
+    }
+    int now=(n+1)/2;
+    //中位数的位置
+    bool p;
+    if(n&1)p=0;
+    else p=1;
+    lr[1][n]=a[pos[now]];
+    dfs(1,n,p,now);
+    for(int i=1;i<n;i++){
+        int t=ran[i];
+        if(p){
+            if(t<=now)now=r[now];
+        }else{
+            if(t>=now)now=l[now];
+        }
+        r[l[t]]=r[t];
+        l[r[t]]=l[t];
+        p^=1;
+        lr[i+1][n]=a[pos[now]];
+        dfs(i+1,n,p,now);
+    }
+}
+
+
+
+
+
+
+
+
+
+---------------数组数字能不能两两相消---------------------------------------------------------
+
+sum(a)-max(a)>=max(a)
+总和减去最大值>=最大值即可两两相消
+
+
+
+
+---------------类斐波那契数列-----------------------------------------------------------------
+
+类斐波那契数列
+以f(1)和f(2)为基底
+f(i)=fb[i-2-1]f(1)+fb[i-1-1]f(2)
+
+以f(j)和f(j+1)为基底
+f(i)=fb[i-2-j]f(j)+fb[i-1-j]f(j+1)
+
+由f(j)换到f(k)//j>k
+f(k)(fb[j-k-2]*fb[i-j-2]+fb[j-k-1]*fb[i-j-1]) + f(k+1)(fb[j-k-1][i-j-2]+fb[j-k]*fb[i-j-1])
+
+
+---------------Dilworth定理---------------------------------------------------------
+
+Dilworth定理，即最小链划分等于最长反链长度
+主链是按照一种顺序排列,反链就是按照不同顺序的
+举例:导弹拦截,要求递减链需要最少个数去划分
+也就是求反链(递增链和可等于)最长长度
+
+
+//找单调序列方法 dp[num]是有num个的时候的最值
+g[0]=INT_MAX;
+    for (int i = 1; i <= n; i++) {
+        if (a[i] <= g[cnt]) g[++cnt] = a[i];
+        else {
+            int l=1,r=cnt;
+            while(l<=r){
+                int mid=(l+r)>>1;
+                if(g[mid]>=a[i])l=mid+1;
+                else r=mid-1;
+            }
+            g[l]=a[i];
+        }
+    }
+    cout << cnt << endl;
+
+
+
+
+-------------线性代数----------------------------------------------------------
+|d1| |2 0 1||x1|
+|d2|=|3 1 1||x2|
+|d3| |0 1 2||x3|
+
+根据矩阵运算求逆矩阵
+|x1| | 1/5   1/5  -1/5||d1|
+|x2|=|-6/5   4/5   1/5||d2|
+|x3| | 3/5  -2/5   2/5||d3|
+
+求逆矩阵
+    先判断要求左逆矩阵还是右逆矩阵
+    [E|A] inr  = [inr|E]
+
+
+-----------高斯消元--------------------------------------------------------
+
+const double esp=1e-7;
+double dabs(double a){return (a<0)?-a:a;}
+
+pair<int,int> work(int n,int m){
+
+    int ranka=0,rankb=0;
+
+    int col=1;
+
+    for(int row=1;row<=n;row++){
+        int maxr=row;
+        for(int i=row+1;i<=n;i++){
+            if(dabs(a[i][col])>dabs(a[maxr][col]))maxr=i;
+        }
+
+        if(dabs(a[maxr][col])<esp){
+            col++;
+            if(col>m)break;
+            row--;
+            continue;
+        }
+
+        ranka++;
+
+        if(maxr!=row){
+            swap(a[row],a[maxr]);
+        }
+
+        double div=a[row][col];
+        for(int j=col;j<=m;j++){
+            a[row][j]/=div;
+        }
+
+        for(int i=1;i<=n;i++){
+            if(i==row)continue;
+            double tmp=a[i][col];
+            for(int j=col;j<=m;j++){
+                a[i][j]-=tmp*a[row][j];
+            }
+        }
+
+        col++;
+        if(col>m)break;
+    }
+
+    rankb=ranka;
+    for(int i=ranka+1;i<=n;i++){
+        if(dabs(a[i][m])>esp)rankb++;
+    }
+
+    //系数矩阵是单位矩阵
+    return {ranka,rankb};
+
+}
+
+消元后的结果是单位矩阵
+x1=b1,x2=b2......
+
+
+main:
+    auto [rank,rankb]=work(n,n+1);
+    if(rank<rankb){
+        cout<<"No Solution"<<endl;
+    }
+    else if(rank<n){
+        cout<<"Many Solution"<<endl;
+    }else{  
+        for(int i=1;i<=n;i++){
+            cout<<fixed<<setprecision(2)<<a[i][n+1]<<endl;
+        }
+    }
+
+
+
+------------求和公式推导--------------------------------------------------------------
+
+sum[1,n]{ i } =(n+1)*n/2
+
+sum[1,n]{ i*i }= n*(n+1)*(2n+1)/6
+
+使用推导 求 sum { i*(n-i) }
+    =sum  n*i - i*i
+    = n(n+1)n/2 - n(n+1)(2n+1)/6
+
+提出通项式然后求和即可

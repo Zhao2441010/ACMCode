@@ -1,0 +1,395 @@
+|------------------------------------------------------------------------------------------------------------------------------|
+|------               ---------------------------------------------------------------------------------------------------------|
+|------  图论     ----------------------------------------------------------------------------------------------------------|
+|------              ----------------------------------------------------------------------------------------------------------|
+|------------------------------------------------------------------------------------------------------------------------------|
+
+
+------------位运算优化可达性------------------------------------------------------
+bitset
+//bits写法
+    for(int j=1;j<=n;j++){
+先按到达循环,保证用的都处理好了,比如4,1
+    用4时4已经是处理好的
+思路还是中转站
+但是bitset可以用|实现i直达j把j的全给i
+        for(int i=1;i<=n;i++){
+            if(bit[i][j]){
+            a|=,a大于等于原先
+                bit[i]|=bit[j];
+            }
+        }
+    }
+    for(int i=1;i<=n;i++){
+        for(int j=1;j<=n;j++){
+            cout<<bit[i][j]<<" ";
+        }cout<<endl;
+    }
+
+
+----------------djstra 最小生成树-------------------------------------------------------
+单源最短路
+priority_queue<pair<int,int>,vector<pair<int,int>>,greater<pair<int,int>>>pq;
+    pq.push({ans[start],start});
+    while(pq.size()){
+        auto now=pq.top();
+        pq.pop();
+        if(now.first>ans[now.second])continue;
+    //起点到该点距离大于已求出距离,不需要再进队
+        for(auto [d,t]:vec[now.second]){
+            int w=d+now.first;
+            if(w<ans[t]){
+            //只有小于的情况才需要更新进队
+            //否则不需要
+                ans[t]=w;
+                pq.push({w,t});
+            }
+        }
+    }
+
+
+
+------------------kru最小生成树--------------------------------------------------------------
+struct edge
+{
+    int s,e,val;
+    edge(int st=0,int en=0,int va=0):
+    s(st),e(en),val(va){}
+    void reset(int st,int en,int va){
+        s=st;e=en;val=va;
+    }
+    bool operator<(edge &b){
+        return val<b.val;
+    }
+}ed[200000+9];
+int st[5009];
+int find(int i){
+    if(st[i]==i)return i;
+    return st[i]=find(st[i]);
+}
+    
+    sort(ed+1,ed+1+m);
+    for(int i=1;i<=n;i++){
+        st[i]=i;
+    }
+    int num=0;
+    int ans=0;
+    for(int i=1;i<=m;i++){
+        int l=find(ed[i].s);
+        int r=find(ed[i].e);
+        if(l==r)continue;
+        st[l]=st[r];
+        num++;
+        ans+=ed[i].val;
+        if(num==n-1)break;
+        else if(i==m&&num<n-1){
+            cout<<"orz";
+            return 0;
+        }
+    }
+    cout<<ans;
+
+
+
+
+--------------prim 每次选择最小的点加入并更新新的点------------------------------------------------
+
+
+
+
+
+
+-------------tarjan缩点算法----------------------------------------------------------------------
+缩点
+set<pair<int, int>> st; //用于去重边
+//st不存在,find返回.end(),end不是任何一个成员
+vector<vector<int>> tu; //新图
+vector<int> ru; //新图入度
+int ti = 1; //时间
+bool used[NUM];//是否在栈内
+int belong[NUM];//属于哪个ql,不是ql单独成一个
+stack<int> s;
+vector<int> ft(NUM, -1); // 发现时间
+int pmt[NUM]; //最快到旁边时间
+vector<vector<int>> ql;
+ // 强连通分量列表，下标从0开始
+
+void suo(int i) {
+    ft[i] = pmt[i] = ti;
+    ti++;
+    s.push(i);
+    used[i] = 1;
+    for (auto t : vec[i]) {
+        if (ft[t] == -1) {
+            //还没有用过
+            suo(t);
+            pmt[i] = min(pmt[i], pmt[t]);
+            //比较当前pmt和t的pmt
+        } else if (used[t] == 1) {
+            //在栈内
+            pmt[i] = min(pmt[i], ft[t]);
+            //比较pmt和t出现时间
+        }
+    }
+    if (ft[i] == pmt[i]) {
+        vector<int> t;
+        int tot = 0;
+        //计算权值
+        while (1) {
+            int now = s.top();
+            s.pop();
+            tot += val[now];
+     注       //按照要求更新权值
+     意       used[now] = 0; 
+     更       //必须不在栈内
+     新       belong[now] = ql.size(); // 顺序编号
+    u和b       t.push_back(now);
+            if (now == i) break;
+        }
+        va[ql.size()] = tot; // 记录当前强连通分量的权值和
+        ql.push_back(t); // 将当前强连通分量添加到列表中
+    }
+}
+主函数使用:
+        for(int i=1;i<=n;i++){
+            if(ft[i]==-1)suo(i);
+        }
+构建新图
+    for (int i = 1; i <= n; ++i) {
+        for (int t : vec[i]) {
+        //i和vec[i]保证了是按照原来的方向
+            int from = belong[i];
+            int to = belong[t];
+        //belong[i]记录i属于哪个ql
+            if (from != to) {
+                if (st.find({from, to}) == st.end()) {
+                    tu[from].push_back(to);
+                    ru[to]++;
+                    st.insert({from, to});
+                }
+            }
+        }
+    }
+动态规划和拓扑排序计算权值
+    在拓扑中调用dp更新可以保证一一对应不会出错
+        dp[i]记录
+        注意初始化
+        for (int v : tu[u]) {
+            if (--ru[v] == 0) {
+                q.push(v);
+            }
+            dp[v] = max(dp[v], dp[u] + va[v]);
+            result = max(result, dp[v]);
+        }
+
+
+ 遍历图找最远到达
+void dfs(int now){
+    for(auto t:vec[now]){
+        if(ans[t]<ans[now]){
+        //最大的才需要去修改
+            ans[t]=ans[now];
+            dfs(t);
+        }
+    }
+}
+
+    vec[e].push_back(s);
+    //要找最远,记录到达它的
+    //反向建图
+        if(s==n||e==n){
+            ans[s]=n;
+        }
+    }
+    for(int i=1;i<=n;i++){
+        if(!ans[i])ans[i]=i;
+    }//初始化最优为自己
+    for(int i=n;i>0;i--){
+        if(vec[i].size())dfs(i);
+        //如果有,dfs遍历
+    }
+    for(int i=1;i<=n;i++){
+        cout<<ans[i]<<vcx;
+    }
+
+
+
+
+
+
+
+
+|------------------------------------------------------------------------------------------------------------------------------|
+|------               ---------------------------------------------------------------------------------------------------------|
+|------  树     ----------------------------------------------------------------------------------------------------------|
+|------              ----------------------------------------------------------------------------------------------------------|
+|------------------------------------------------------------------------------------------------------------------------------|
+
+------------哈夫曼树------------------------------------------------------------------
+哈夫曼树   次数多的在靠上方
+unordered_map<char,int>hx;
+vector<vector<int>>vec;//树
+struct cnode{
+    char val=' ';
+    int ind=-1;
+    int num=0;
+    int l=-1,r=-1;
+}node[200];
+int si=0;
+struct cmp{
+    bool operator()(cnode&a,cnode&b){
+        if(a.num==b.num){
+            return a.ind>b.ind;
+    // 数量相同,ind小的先加进去
+        }
+        return a.num>b.num;
+        //大的最后去建树
+    }
+};
+priority_queue<cnode,vector<cnode>,cmp>pq;
+signed main(){
+ios::sync_with_stdio(0),cin.tie(0),cout.tie(0);
+    string s;
+    cin>>s;
+    for(auto t:s){
+        hx[t]++;
+    }
+    for(auto [a,num]:hx){
+        int ind=++si;
+        node[ind].val=a;
+        node[ind].num=num;
+        node[ind].ind=ind;
+        pq.push(node[ind]);
+    }
+    while(pq.size()>1){
+/*
+哈夫曼树核心,将小的两棵树合并后重新放入
+最后剩余的一棵树就是答案
+
+auto now=pq.top();
+pq.pop();
+int ind=++si;
+node[ind].ind=ind;
+node[ind].num=now.num+pq.top().num;
+node[ind].l=now.ind;
+node[ind].r=pq.top().ind;
+pq.pop();
+pq.push(node[ind]);
+}
+queue<int>q;
+int p=0;
+int tot=0;
+q.push(pq.top().ind);
+while(q.size()){
+/*
+建造出来的树第0层的元素需要0bit
+第i层的有效元素每个需要 i bit
+
+int size=q.size();
+int k=p++;//k是bit数
+while(size--){
+    auto now=q.front();
+    q.pop();
+    if(node[now].val!=' ')tot=tot+k*node[now].num;
+    if(node[now].l!=-1)q.push(node[now].l);
+    if(node[now].r!=-1)q.push(node[now].r);
+}
+}
+cout<<tot<<endl;
+
+
+
+
+
+---------------最近公共祖先-------------------------------------------------------------
+
+vector<int>vec[N];
+int dep[N];
+int st[N][29];
+
+void pre(int root){
+	queue<int>q;
+    q.push(root);
+    dep[root]=1;
+    while(q.size()){
+        int size=q.size();
+        while(size--){
+            auto now=q.front();
+            q.pop();
+            for(auto t:vec[now]){	
+				if(st[now][0]==t)continue;
+                dep[t]=dep[now]+1;
+            // 深度
+                st[t][0]=now;
+            // 2^0祖先
+                q.push(t);
+            }
+        }
+    }
+    
+    for(int k=1;k<=20;k++){
+        for(int i=1;i<=n;i++){
+            if(st[i][k-1]!=0){
+                st[i][k]=st[st[i][k-1]][k-1];
+            }
+        }
+    }
+}
+
+int lca(int i,int j){
+    if(dep[i]<dep[j])swap(i,j);
+    for(int k=0;k<=20;k++){
+        if((dep[i]-dep[j])&(1<<k)){
+            i=st[i][k];
+        }
+    }
+    if(i==j)return i;
+    for(int k=20;k>=0;k--){
+        if(st[i][k]!=st[j][k]){
+            i=st[i][k];
+            j=st[j][k];
+        }
+    }
+    return st[i][0];
+}
+
+int 暂时不知道形容(int i,int j){
+//i和j的最近祖先是j
+//找i的最大非j祖先
+	for(int k=20;k>=0;k--){
+		if(dep[st[i][k]]>dep[j]){
+			i=st[i][k];
+		}
+	}
+	return i;
+}
+
+signed main(){
+    ios::sync_with_stdio(0),cin.tie(0),cout.tie(0);
+
+    int n,m,root;
+    cin>>n>>m>>root;
+    for(int i=1;i<n;i++){
+        int s,e;
+        cin>>s>>e;
+        vec[s].push_back(e);
+        vec[e].push_back(s);
+        
+    }
+    
+    pre(root);
+
+    int mx=0;
+
+    while(m--){
+        int l,r;
+        cin>>l>>r;
+        int t=dep[l]+dep[r]-2*dep[lca(l,r)];
+        // cout<<t<<endl;
+        if(t&1)t=t/2+1;
+        else t=t/2;
+        mx=max(mx,t);
+    }
+    cout<<mx<<endl;
+
+}
