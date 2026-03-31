@@ -19,6 +19,129 @@ double findmin(int a,int b,int c,double l,double r){
 }
 
 
+
+--------------------康托展开--------------------------
+求一个排列的排名
+const int N= 1e6+9;
+const int mod=998244353;
+int j[N];
+int a[N];
+
+/*
+康托展开
+	将i之后小于i位有几个(那么就可以交换几次)换到i位
+	剩余n-i位随机排列
+	1+\sum { num[i] *(n-i)! }
+
+num[i]的处理暴力需要n^2,这里用树状数组优化
+方法:
+	先把每一位置置1    
+	第i位是a[i],先求sum(a[i])-1  就是num[i]
+	将a[i]位变成0
+
+原理:
+	初始置1,第i位是(i+1)*i/2
+	接下来按照排列顺序处理
+	第i位是a[i],那么sum(a[i])-1就是有几个小于等于当前的
+	之后将a[i]变成0
+		这样小于a[i]的不会计算到
+		大于a[i]的因为在i后a[i]置0不会把a[i]计入小于它的
+
+关键就在于,处理a[i]时已经把在i前小于a[i]的元素置0
+	所以求和不会计算上在i前小于a[i]的元素
+
+
+
+*/
+
+class Szs{
+public:
+    const static int mxsize=1e6+9;
+    int size;
+    int a[Szs::mxsize];
+    int tree[Szs::mxsize];
+
+    void build(int a_size){
+        memset(tree,0,sizeof(tree));
+        size=a_size;
+        for(int i=1;i<=size;i++){
+            up(i,a[i]);
+        }
+    }
+
+    int sum(int ind){
+        //每次加上ind去掉最低位的1
+        //5 1 0 1  ->101 100
+        int ans=0;
+        while(ind>0){
+            ans+=tree[ind];
+            ind-=lowbit_val(ind);
+        }
+        return ans;
+    }
+
+    void change(int ind,int val){
+        int t=val-a[ind];
+        a[ind]=val;
+        up(ind,t);
+    }
+
+    void addone(int ind,int val){
+        a[ind]+=val;
+        up(ind,val);
+    }
+
+    void up(int ind,int val){
+        while(ind<=size){
+            tree[ind]+=val;
+            ind+=lowbit_val(ind);
+        }
+    }
+
+    int lowbit_val(int x){
+        return x&(~x+1);
+    }
+
+    void clear(){
+        size=0;
+        memset(a,0,sizeof(a));
+        memset(tree,0,sizeof(tree));
+    }
+    
+}szs;
+
+
+void solve(){
+	int n;
+	cin>>n;
+	for(int i=1;i<=n;i++){
+		cin>>a[i];
+		szs.a[i]=1;
+	}
+
+	szs.build(n);
+	int ans=1;
+
+	for(int i=1;i<=n;i++){
+		int num=szs.sum(a[i])-1;
+		szs.change(a[i],0);
+
+		ans=(ans+num*j[n-i]%mod)%mod;
+
+	}
+
+	cout<<ans<<endl;
+
+}
+
+void pre(){
+	j[0]=1;
+	for(int i=1;i<N;i++){
+		j[i]=j[i-1]*i%mod;
+	}
+}
+
+
 --------------------组合数学------------------------------------------------------------------
 --------------------组合数学------------------------------------------------------------------
 --------------------组合数学------------------------------------------------------------------
@@ -641,6 +764,141 @@ void build(){
 
 
 
+---------------求a^2-b^2排名--------------------------------
+换成 (2j+d)*d,二分当前的数的排名
+check 时枚举d到根号k,去算j计数
+
+#include <iostream>
+
+using namespace std;
+
+#define int long long
+
+int gcd(int a, int b){
+    if(!b) return a;
+    return gcd(b, a % b);
+}
+
+int n, k, a, b;
+
+bool check(int t){
+    int now = 0;
+    for(int d = 1; d < n; d++){
+        int tmp = (t - 2ll * b * d - a * d * d) / (2ll * a * d);
+        if(tmp <= 0) break;
+        if(tmp >= n - d) tmp = n - d;
+        now += tmp;
+        if(now >= k) return true;
+    }
+    return false;
+}
+
+signed main(){
+    cin >> n >> k >> a >> b;
+    int l = 0, r = 5e18, mid, ans;
+    while(l <= r){
+        mid = l + (r - l) / 2;
+        if(check(mid)) ans = mid, r = mid - 1;
+        else l = mid + 1;
+    }
+    int g = gcd(ans, a);
+    cout << ans / g << ' ' << a / g << '\n';
+    return 0;
+}
+
+
+
+
+
+
+
+---------------求数组i后有几个小于a[i]-------------------
+原理:
+	初始置1,第i位是(i+1)*i/2
+	接下来按照排列顺序处理
+	第i位是a[i],那么sum(a[i])-1就是有几个小于等于当前的
+	之后将a[i]变成0
+		这样小于a[i]的不会计算到
+		大于a[i]的因为在i后a[i]置0不会把a[i]计入小于它的
+
+关键就在于,处理a[i]时已经把在i前小于a[i]的元素置0
+	所以求和不会计算上在i前小于a[i]的元素
+
+
+class Szs{
+public:
+    const static int mxsize=1e6+9;
+    int size;
+    int a[Szs::mxsize];
+    int tree[Szs::mxsize];
+
+    void build(int a_size){
+        memset(tree,0,sizeof(tree));
+        size=a_size;
+        for(int i=1;i<=size;i++){
+            up(i,a[i]);
+        }
+    }
+
+    int sum(int ind){
+        //每次加上ind去掉最低位的1
+        //5 1 0 1  ->101 100
+        int ans=0;
+        while(ind>0){
+            ans+=tree[ind];
+            ind-=lowbit_val(ind);
+        }
+        return ans;
+    }
+
+    void change(int ind,int val){
+        int t=val-a[ind];
+        a[ind]=val;
+        up(ind,t);
+    }
+
+    void addone(int ind,int val){
+        a[ind]+=val;
+        up(ind,val);
+    }
+
+    void up(int ind,int val){
+        while(ind<=size){
+            tree[ind]+=val;
+            ind+=lowbit_val(ind);
+        }
+    }
+
+    int lowbit_val(int x){
+        return x&(~x+1);
+    }
+
+    void clear(){
+        size=0;
+        memset(a,0,sizeof(a));
+        memset(tree,0,sizeof(tree));
+    }
+    
+}szs;
+
+
+void solve(){
+	int n;
+	cin>>n;
+	for(int i=1;i<=n;i++){
+		cin>>a[i];
+		szs.a[i]=1;
+	}
+
+	szs.build(n);
+
+	for(int i=1;i<=n;i++){
+		int num=szs.sum(a[i])-1;
+		szs.change(a[i],0);
+
+	}
+
+}
 
 
 

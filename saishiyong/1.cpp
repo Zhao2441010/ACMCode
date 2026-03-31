@@ -5,23 +5,42 @@ typedef long long ll;
 #define int long long
 #define endl "\n"
 #define T long long tcishu;cin>>tcishu;while(tcishu--)
-const int N= +9;
+const int N=2e5+9;
 
-/*
-
-康托展开
-将i之后小于i位有几个(那么就可以交换几次)换到i位
-剩余n-i位随机排列
-1+\sum { num[i] *(n-i)! }
-
-*/
+int a[N];
+int s[N];
 
 void solve(){
+	int n;
+	cin>>n;
+
+	int mn=0;
+	//需要同时考虑s[0]=0
+	int mnid=0;
 	
+	for(int i=1;i<=n;i++){
+		cin>>a[i];
+		s[i]=0;
+	}
+
+	for(int i=1;i<=n;i++){
+		s[i]=s[i-1]+a[i];
+
+		if(s[i]<mn){
+			mn=s[i];
+			mnid=i;
+		}
+	}
+
+	cout<<mnid%n+1<<endl;
+	
+
+
+
 }
 signed main(){
 ios::sync_with_stdio(0),cin.tie(0),cout.tie(0);
-	//T
+	T
 	solve();
 	
 }

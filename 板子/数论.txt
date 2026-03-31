@@ -1,6 +1,25 @@
 -------------------------快速幂  b>=0  a^(b^c)%mod特殊求解-----------------------------|
 
 int qp(int a,int b){
+//快速幂求a^b<=c,为了避免越界要同时判断a和ans是否越界
+    int ans=1;
+    while(b>0){
+        if(b&1){
+            ans=ans*a;
+            if(ans>n)return mx_val;
+        }
+        b>>=1;
+        if(b){
+            a=a*a;
+            if(a>n)return mx_val;
+        }
+    //注意a*a和ans都要判断是否越界
+    }
+    return ans;
+}
+
+
+int qp(int a,int b){
 //利用分解,将a^b换成a1*a2...
 //举例 b=13 12,1  3,4  1,8
 //a1*a4*a8
@@ -374,9 +393,18 @@ ll pr(ll n){
 ll mxp;
 
 inline void push(ll p){
-	if(p > mxp)
-		mxp =p;
+//找最小
+    if(mnp == 0 || p < mnp)
+        mnp = p;
+
+
 }
+
+
+// inline void push(ll p){
+// 	if(p > mxp)
+// 		mxp =p;
+// }
 
 
 void dfs(ll n){

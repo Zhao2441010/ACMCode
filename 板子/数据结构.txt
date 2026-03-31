@@ -252,20 +252,23 @@ a[i]=sum { diff[k] }
 sum a=sum{sum{ diff[k] }}=k*sum{ diff[i] }- sum{ (i-1)*diff[i] }
 一颗树状数组 diff[i]   另一颗数组 (i-1)*diff[i]
 
+//需要满足交换律(aob)oc=ao(boc)和可逆
+//加减模乘模除
+
 class Szs{
 public:
-    // const static int mxsize=1e6+9;
+//    const static int mxsize=1e6+9;
     int size;
-    int a[szsz::mxsize];
-    int tree[szsz::mxsize];
+    int a[Szs::mxsize];
+    int tree[Szs::mxsize];
 
-    void build(int a_size){
-        memset(tree,0,sizeof(tree));
-        size=a_size;
-        for(int i=1;i<=size;i++){
-            up(i,a[i]);
-        }
-    }
+//    void build(int a_size){
+//        memset(tree,0,sizeof(tree));
+//        size=a_size;
+//        for(int i=1;i<=size;i++){
+//            up(i,a[i]);
+//        }
+//    }
 
     int sum(int ind){
         //每次加上ind去掉最低位的1
@@ -308,9 +311,11 @@ public:
     
 }szs;
 
+
 ----------------------线段树----------------------------------------------------------------------
 
 单点修改,任意区间操作线段树
+必须满足结合律
 
 class Xds{
 //注意你用的vector下标是从0还是从1,如果从0,修改init
@@ -359,7 +364,7 @@ class Xds{
 
 public:
     
-    void init(int ind,int l,int r,vector<int>&vec){
+//    void init(int ind,int l,int r,vector<int>&vec){
         if(ind==1)range=r;
         if(l==r){
             // node[ind]=vec[l-1];
